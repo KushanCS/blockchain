@@ -23,13 +23,33 @@ class Blockchain:
         return self.chain[-1]
 
     def create_transaction(self, transaction: Transaction) -> None:
+        self.validate_transaction(transaction)
+        self.pending_transactions.append(transaction)
+
+    def validate_transaction(self, transaction: Transaction) -> None:
+        if not transaction.sender or not transaction.sender.strip():
+            raise ValueError("Sender is required")
+
+        if not transaction.receiver or not transaction.receiver.strip():
+            raise ValueError("Receiver is required")
+
         if transaction.amount <= 0:
             raise ValueError("Transaction amount must be greater than 0")
 
-        if not transaction.sender or not transaction.receiver:
-            raise ValueError("Sender and receiver are required")
+        if transaction.sender == transaction.receiver:
+            raise ValueError("Sender and receiver cannot be the same")
 
-        self.pending_transactions.append(transaction)
+        # SYSTEM can create reward/funding transactions
+        if transaction.sender == "SYSTEM":
+            return
+
+        sender_available_balance = self.get_available_balance(transaction.sender)
+
+        if sender_available_balance < transaction.amount:
+            raise ValueError(
+                f"Insufficient available balance. {transaction.sender} has "
+                f"{sender_available_balance}, but tried to send {transaction.amount}"
+            )
 
     def mine_pending_transactions(self, miner_address: str) -> Block | None:
         if not self.pending_transactions:
@@ -46,6 +66,7 @@ class Blockchain:
         block.mine_block(self.difficulty)
         self.chain.append(block)
 
+        # Reward goes into the next block
         self.pending_transactions = [
             Transaction("SYSTEM", miner_address, self.mining_reward)
         ]
@@ -53,6 +74,9 @@ class Blockchain:
         return block
 
     def get_balance(self, wallet_address: str) -> float:
+        """
+        Confirmed balance from mined blocks only.
+        """
         balance = 0
 
         for block in self.chain:
@@ -63,6 +87,30 @@ class Blockchain:
                     balance += tx.amount
 
         return balance
+
+    def get_available_balance(self, wallet_address: str) -> float:
+        """
+        Spendable balance = confirmed balance - pending outgoing transactions.
+        """
+        balance = self.get_balance(wallet_address)
+
+        for tx in self.pending_transactions:
+            if tx.sender == wallet_address:
+                balance -= tx.amount
+
+        return balance
+
+    def get_pending_incoming(self, wallet_address: str) -> float:
+        """
+        Optional helper: shows pending incoming transactions not mined yet.
+        """
+        incoming = 0
+
+        for tx in self.pending_transactions:
+            if tx.receiver == wallet_address:
+                incoming += tx.amount
+
+        return incoming
 
     def is_chain_valid(self) -> bool:
         for i in range(1, len(self.chain)):
@@ -96,8 +144,14 @@ class Blockchain:
             Transaction.from_dict(tx) for tx in data.get("pending_transactions", [])
         ]
 
+        chain_data = data.get("chain", [])
+
+        if not chain_data:
+            blockchain.chain = [blockchain.create_genesis_block()]
+            return blockchain
+
         blockchain.chain = []
-        for block_data in data.get("chain", []):
+        for block_data in chain_data:
             transactions = [
                 Transaction.from_dict(tx) for tx in block_data.get("transactions", [])
             ]

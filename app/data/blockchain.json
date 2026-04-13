@@ -1,0 +1,73 @@
+{
+    "difficulty": 3,
+    "mining_reward": 10,
+    "pending_transactions": [
+        {
+            "sender": "SYSTEM",
+            "receiver": "MinerWallet",
+            "amount": 10
+        }
+    ],
+    "chain": [
+        {
+            "index": 0,
+            "timestamp": 1776100693.93608,
+            "transactions": [],
+            "previous_hash": "0",
+            "nonce": 0,
+            "hash": "db1c090377bd8f7a8db8d0bf7a2619efd3c7943353d74c9477edc8729e08e7b0"
+        },
+        {
+            "index": 1,
+            "timestamp": 1776100693.936116,
+            "transactions": [
+                {
+                    "sender": "SYSTEM",
+                    "receiver": "StarterWallet",
+                    "amount": 100
+                }
+            ],
+            "previous_hash": "db1c090377bd8f7a8db8d0bf7a2619efd3c7943353d74c9477edc8729e08e7b0",
+            "nonce": 206,
+            "hash": "000f3bc0c72571f2197c95469b9bde9cfb43b17eba6db6714a5691ab5fec33cc"
+        },
+        {
+            "index": 2,
+            "timestamp": 1776100693.9367108,
+            "transactions": [
+                {
+                    "sender": "SYSTEM",
+                    "receiver": "MinerWallet",
+                    "amount": 10
+                }
+            ],
+            "previous_hash": "000f3bc0c72571f2197c95469b9bde9cfb43b17eba6db6714a5691ab5fec33cc",
+            "nonce": 595,
+            "hash": "0009aed48e2861ce8fc8f5484396e35890bb09b2b6b08783ed26c8c8075fff99"
+        },
+        {
+            "index": 3,
+            "timestamp": 1776100693.9387252,
+            "transactions": [
+                {
+                    "sender": "SYSTEM",
+                    "receiver": "MinerWallet",
+                    "amount": 10
+                },
+                {
+                    "sender": "StarterWallet",
+                    "receiver": "AliceWallet",
+                    "amount": 30
+                },
+                {
+                    "sender": "StarterWallet",
+                    "receiver": "BobWallet",
+                    "amount": 40
+                }
+            ],
+            "previous_hash": "0009aed48e2861ce8fc8f5484396e35890bb09b2b6b08783ed26c8c8075fff99",
+            "nonce": 1798,
+            "hash": "00043ac45b9e38b1cb052c4fedbfa6e0732068f58bc5e20e81ff30b41839a4aa"
+        }
+    ]
+}
