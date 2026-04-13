@@ -1,2 +1,11 @@
-#env file
-.env
+# Python cache
+__pycache__/
+*.py[cod]
+
+# macOS system files
+.DS_Store
+
+# Virtual environments (optional but recommended)
+venv/
+.env/__pycache__/
+*.pyc
